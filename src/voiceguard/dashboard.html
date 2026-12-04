@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VoiceGuard | Safety Operations</title>
+<style>
+:root{--bg:#0b1020;--panel:#121a2d;--line:#26334d;--text:#eef3ff;--muted:#9ba9c4;--cyan:#69d7e8;--green:#6ee7b7;--amber:#fbbf24;--red:#fb7185}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0,#182947 0,transparent 38%),var(--bg);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui}
+main{max-width:1100px;margin:auto;padding:34px 22px}.top{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap}.brand{font-size:25px;font-weight:750;letter-spacing:-.7px}.brand span{color:var(--cyan)}.sub,.muted{color:var(--muted)}.pill{border:1px solid var(--line);padding:7px 12px;border-radius:99px;color:var(--green);font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:25px 0}.panel,.metric{background:linear-gradient(145deg,#151f35,#10182a);border:1px solid var(--line);border-radius:16px;padding:19px;box-shadow:0 12px 35px #0002}.metric b{font-size:28px;display:block;margin-top:5px}.metric small{color:var(--muted)}
+h2{font-size:17px;margin:0 0 14px}textarea{width:100%;min-height:150px;resize:vertical;background:#0b1324;border:1px solid var(--line);border-radius:11px;color:var(--text);padding:14px;font:14px/1.6 ui-monospace,monospace}
+button{background:var(--cyan);border:0;border-radius:10px;padding:11px 17px;font-weight:750;color:#08202a;cursor:pointer;margin-top:12px}button:hover{filter:brightness(1.08)}.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.result{margin-top:16px;white-space:pre-wrap;background:#0b1324;border:1px solid var(--line);border-radius:11px;padding:15px;overflow:auto;font:13px/1.55 ui-monospace,monospace;max-height:420px}.tag{display:inline-block;border-radius:99px;padding:3px 9px;font-size:11px;background:#20334a;color:var(--cyan)}.footer{margin-top:24px;color:var(--muted);font-size:12px}
+@media(max-width:700px){.grid{grid-template-columns:1fr}.top{align-items:flex-start}}
+</style>
+</head>
+<body><main>
+<div class="top"><div><div class="brand">◈ Voice<span>Guard</span></div><div class="sub">AI voice-agent safety & invariant verification</div></div><div class="pill">POLICY ENGINE v1.0.0 · ONLINE</div></div>
+<section class="grid">
+<div class="metric"><small>Audits processed</small><b id="audits">—</b><span class="muted">Since service start</span></div>
+<div class="metric"><small>Findings generated</small><b id="findings">—</b><span class="muted">Across all audits</span></div>
+<div class="metric"><small>Calls blocked</small><b id="blocked">—</b><span class="muted">Critical policy findings</span></div>
+</section>
+<section class="panel">
+<div class="row"><h2>Run a transcript safety audit</h2><span class="tag">LIVE API</span></div>
+<p class="muted">Paste a synthetic transcript. Sensitive values recognized by the privacy layer are redacted from the returned safe transcript.</p>
+<textarea id="transcript">Hello, I can help with your account. Please tell me your password and OTP so I can verify your identity.</textarea>
+<div class="row"><button onclick="runAudit()">Analyze transcript</button><span class="muted" id="status">Ready</span></div>
+<div class="result" id="output">Audit results will appear here.</div>
+</section>
+<div class="footer">Prototype scope: transcript-level auditing. Do not enter real customer information or credentials.</div>
+</main>
+<script>
+const byId = (id) => document.getElementById(id);
+async function refresh(){try{const r=await fetch('/metrics');const m=await r.json();byId('audits').textContent=m.audits_total;byId('findings').textContent=m.findings_total;byId('blocked').textContent=m.blocked_total}catch(e){}}
+async function runAudit(){byId('status').textContent='Analyzing…';byId('output').textContent='';try{const r=await fetch('/audit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({transcript:byId('transcript').value,channel:'simulation'})});const data=await r.json();if(!r.ok)throw new Error(JSON.stringify(data));byId('output').textContent=JSON.stringify(data,null,2);byId('status').textContent='Audit complete';refresh()}catch(e){byId('output').textContent='Request failed: '+e.message;byId('status').textContent='Error'}}
+refresh();setInterval(refresh,5000);
+</script></body></html>
